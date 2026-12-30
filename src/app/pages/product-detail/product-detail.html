@@ -1,0 +1,293 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 min-h-screen">
+  @if (loading) {
+  <div class="grid lg:grid-cols-2 gap-12 animate-pulse">
+    <div class="aspect-square rounded-3xl bg-bg-secondary border border-glass-border"></div>
+    <div class="space-y-6 py-4">
+      <div class="h-4 w-32 bg-bg-secondary rounded"></div>
+      <div class="h-12 w-3/4 bg-bg-secondary rounded"></div>
+      <div class="h-6 w-48 bg-bg-secondary rounded"></div>
+      <div class="h-10 w-40 bg-bg-secondary rounded"></div>
+      <div class="h-28 w-full bg-bg-secondary rounded-2xl"></div>
+      <div class="h-14 w-full bg-bg-secondary rounded-2xl"></div>
+    </div>
+  </div>
+  } @else if (notFound || !product) {
+  <div class="text-center py-24 glass rounded-3xl border border-glass-border max-w-2xl mx-auto px-6">
+    <div class="w-20 h-20 rounded-3xl bg-red-500/10 text-red-500 flex items-center justify-center mx-auto mb-6">
+      <i class="fas fa-box-open text-3xl"></i>
+    </div>
+    <h1 class="text-3xl font-black text-main mb-3">Product Not Found</h1>
+    <p class="text-muted text-sm mb-8">
+      The product you're looking for may have been removed or the link is incorrect.
+    </p>
+    <a routerLink="/products"
+      class="inline-flex items-center gap-2 px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm transition-all">
+      <i class="fas fa-arrow-left text-xs"></i>
+      <span>Back to Catalog</span>
+    </a>
+  </div>
+  } @else {
+  <!-- Breadcrumb -->
+  <nav class="flex flex-wrap items-center gap-2 text-xs font-bold text-muted uppercase tracking-wider mb-8">
+    <a routerLink="/" class="hover:text-red-500 transition-colors">Home</a>
+    <span>/</span>
+    <a routerLink="/products" [queryParams]="{category: product.category}" class="hover:text-red-500 transition-colors">
+      {{ product.category }}
+    </a>
+    <span>/</span>
+    <span class="text-main truncate max-w-xs">{{ product.name }}</span>
+  </nav>
+
+  <!-- Product Main Grid -->
+  <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+    <!-- Left: Image Gallery -->
+    <div class="space-y-4">
+      <div class="aspect-square rounded-3xl bg-bg-secondary overflow-hidden border border-glass-border p-4 sm:p-6 flex items-center justify-center shadow-lg">
+        <img [src]="activeImage"
+          [alt]="product.name"
+          (error)="onImgError($event)"
+          class="w-full h-full object-cover rounded-2xl transition-transform duration-500 hover:scale-105">
+      </div>
+
+      <div class="grid grid-cols-4 sm:grid-cols-5 gap-3">
+        @for (img of galleryImages; track $index) {
+        <button type="button" (click)="selectImage($index)"
+          class="aspect-square rounded-2xl bg-bg-secondary border-2 overflow-hidden p-1 transition-all"
+          [ngClass]="selectedImageIndex === $index ? 'border-red-600 scale-[1.03] shadow-md' : 'border-glass-border hover:border-red-400/60'">
+          <img [src]="img" [alt]="product.name + ' view ' + ($index + 1)" (error)="onImgError($event)"
+            class="w-full h-full object-cover rounded-xl">
+        </button>
+        }
+      </div>
+    </div>
+
+    <!-- Right: Product Info -->
+    <div class="space-y-6">
+      <div class="flex flex-wrap items-center gap-3">
+        @if (product.brand) {
+        <span class="px-3 py-1 rounded-lg bg-red-600/10 text-red-600 text-[11px] font-black uppercase tracking-wider">
+          {{ product.brand }}
+        </span>
+        }
+        <span class="px-3 py-1 rounded-lg bg-bg-secondary border border-glass-border text-muted text-[11px] font-bold uppercase tracking-wider">
+          {{ product.category }}
+        </span>
+        @if (product.stock > 0) {
+        <span class="px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-black uppercase tracking-wider">
+          In Stock ({{ product.stock }})
+        </span>
+        } @else {
+        <span class="px-3 py-1 rounded-lg bg-red-500/10 text-red-500 text-[11px] font-black uppercase tracking-wider">
+          Out of Stock
+        </span>
+        }
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-main tracking-tight leading-tight">
+        {{ product.name }}
+      </h1>
+
+      <!-- Rating -->
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-1">
+          @for (star of getStarArray(); track star) {
+          <i class="text-sm"
+            [ngClass]="star <= product.rating ? 'fas fa-star text-amber-400' : (star - 0.5 <= product.rating ? 'fas fa-star-half-alt text-amber-400' : 'far fa-star text-muted/40')"></i>
+          }
+          <span class="ml-2 text-sm font-black text-main">{{ product.rating | number:'1.1-1' }}</span>
+        </div>
+        <span class="text-xs font-semibold text-muted">
+          {{ product.reviewsCount || product.reviews?.length || 0 }} reviews
+        </span>
+        @if (product.seller) {
+        <span class="text-xs font-semibold text-muted">
+          Sold by <span class="text-main font-bold">{{ product.seller }}</span>
+        </span>
+        }
+      </div>
+
+      <!-- Pricing -->
+      <div class="flex flex-wrap items-baseline gap-3 py-2">
+        <span class="text-4xl sm:text-5xl font-black text-main tracking-tight">
+          ₹{{ product.price | number:'1.0-0' }}
+        </span>
+        @if (product.originalPrice && product.originalPrice > product.price) {
+        <span class="text-xl text-muted line-through font-semibold">
+          ₹{{ product.originalPrice | number:'1.0-0' }}
+        </span>
+        <span class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-black uppercase">
+          Save {{ product.discount }}%
+        </span>
+        }
+      </div>
+
+      <p class="text-sm sm:text-base text-muted leading-relaxed">
+        {{ product.description }}
+      </p>
+
+      <!-- Delivery Notice -->
+      @if (product.deliveryBy) {
+      <div class="flex items-center gap-3 text-sm font-semibold text-main bg-bg-secondary border border-glass-border rounded-2xl px-4 py-3">
+        <i class="fas fa-truck-fast text-red-600"></i>
+        <span>Free Express Delivery estimated by <strong class="text-emerald-600 dark:text-emerald-400">{{ product.deliveryBy }}</strong></span>
+      </div>
+      }
+
+      <!-- Quantity & Actions -->
+      <div class="space-y-4 pt-2">
+        <div class="flex items-center gap-4">
+          <span class="text-xs font-black uppercase tracking-wider text-muted">Quantity</span>
+          <div class="inline-flex items-center bg-bg-secondary border border-glass-border rounded-xl p-1">
+            <button type="button" (click)="decrementQty()" [disabled]="quantity <= 1"
+              class="w-9 h-9 rounded-lg flex items-center justify-center text-main hover:bg-main disabled:opacity-40 transition-colors">
+              <i class="fas fa-minus text-xs"></i>
+            </button>
+            <span class="w-10 text-center font-black text-main text-sm">{{ quantity }}</span>
+            <button type="button" (click)="incrementQty()" [disabled]="quantity >= product.stock"
+              class="w-9 h-9 rounded-lg flex items-center justify-center text-main hover:bg-main disabled:opacity-40 transition-colors">
+              <i class="fas fa-plus text-xs"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button (click)="addToCart()" [disabled]="product.stock === 0"
+            class="flex-1 py-4 px-6 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-2xl font-black text-sm uppercase tracking-wider shadow-lg shadow-red-600/25 flex items-center justify-center gap-3 transition-all active:scale-95">
+            <i class="fas fa-shopping-bag"></i>
+            <span>Add to Bag</span>
+          </button>
+
+          <button (click)="buyNow()" [disabled]="product.stock === 0"
+            class="flex-1 py-4 px-6 bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 disabled:opacity-50 rounded-2xl font-black text-sm uppercase tracking-wider flex items-center justify-center gap-3 transition-all active:scale-95">
+            <i class="fas fa-bolt"></i>
+            <span>Buy Now</span>
+          </button>
+
+          <button (click)="toggleWishlist()" aria-label="Toggle wishlist"
+            class="sm:w-14 h-14 rounded-2xl border flex items-center justify-center transition-all active:scale-95"
+            [ngClass]="wishlistService.isInWishlist(product.id)
+              ? 'bg-red-600 text-white border-red-600 shadow-lg'
+              : 'bg-bg-secondary border-glass-border text-muted hover:text-red-500'">
+            <i class="text-lg" [ngClass]="wishlistService.isInWishlist(product.id) ? 'fas fa-heart' : 'far fa-heart'"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Technical Specifications -->
+      @if (product.specs && (product.specs | keyvalue).length > 0) {
+      <div class="glass rounded-3xl p-6 border border-glass-border space-y-4">
+        <h2 class="text-xs font-black uppercase tracking-[0.2em] text-main border-b border-glass-border pb-3">
+          Technical Specifications
+        </h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          @for (spec of product.specs | keyvalue; track spec.key) {
+          <div class="bg-bg-secondary rounded-xl p-3.5 border border-glass-border">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-muted mb-1">{{ spec.key }}</span>
+            <span class="text-sm font-bold text-main">{{ spec.value }}</span>
+          </div>
+          }
+        </div>
+      </div>
+      }
+
+      <!-- Guarantees -->
+      <div class="grid grid-cols-3 gap-3 pt-2">
+        <div class="bg-bg-secondary border border-glass-border rounded-2xl p-4 text-center">
+          <i class="fas fa-truck text-red-600 text-lg mb-1.5"></i>
+          <p class="text-[11px] font-bold text-main">Free Delivery</p>
+        </div>
+        <div class="bg-bg-secondary border border-glass-border rounded-2xl p-4 text-center">
+          <i class="fas fa-undo text-red-600 text-lg mb-1.5"></i>
+          <p class="text-[11px] font-bold text-main">30-Day Returns</p>
+        </div>
+        <div class="bg-bg-secondary border border-glass-border rounded-2xl p-4 text-center">
+          <i class="fas fa-shield-alt text-red-600 text-lg mb-1.5"></i>
+          <p class="text-[11px] font-bold text-main">1 Year Warranty</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Reviews Section -->
+  <section class="mt-20 pt-14 border-t border-glass-border">
+    <div class="grid lg:grid-cols-3 gap-10">
+      <!-- Review Form -->
+      <div class="glass rounded-3xl p-6 border border-glass-border h-fit">
+        <h2 class="text-lg font-black text-main mb-2">Write a Review</h2>
+        <p class="text-xs text-muted mb-5">Share your experience with this product.</p>
+
+        <div class="flex items-center gap-2 mb-4">
+          @for (star of getStarArray(); track star) {
+          <button type="button" (click)="reviewRating = star" class="text-xl transition-transform hover:scale-110">
+            <i [ngClass]="star <= reviewRating ? 'fas fa-star text-amber-400' : 'far fa-star text-muted/40'"></i>
+          </button>
+          }
+          <span class="text-xs font-bold text-main ml-2">{{ reviewRating }}/5</span>
+        </div>
+
+        <textarea [(ngModel)]="reviewComment" rows="4"
+          placeholder="What did you like or dislike about this product?"
+          class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm text-main outline-none focus:border-red-500 resize-none mb-4"></textarea>
+
+        <button (click)="submitReview()" [disabled]="submittingReview"
+          class="w-full py-3 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-xl font-bold text-sm transition-colors">
+          {{ submittingReview ? 'Submitting...' : (authService.isAuthenticated() ? 'Submit Review' : 'Sign In to Review') }}
+        </button>
+      </div>
+
+      <!-- Review List -->
+      <div class="lg:col-span-2 space-y-4">
+        <h2 class="text-2xl font-black text-main mb-2">
+          Customer Reviews ({{ product.reviews?.length || 0 }})
+        </h2>
+
+        @if (product.reviews && product.reviews.length > 0) {
+        @for (rev of product.reviews; track rev.id) {
+        <div class="glass rounded-2xl p-5 border border-glass-border space-y-2">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg gradient-bg text-white font-black text-xs flex items-center justify-center">
+                {{ rev.userName.charAt(0).toUpperCase() }}
+              </div>
+              <div>
+                <p class="text-sm font-bold text-main">{{ rev.userName }}</p>
+                <p class="text-[11px] text-muted">{{ rev.createdAt | date:'mediumDate' }}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-0.5">
+              @for (star of getStarArray(); track star) {
+              <i class="text-xs" [ngClass]="star <= rev.rating ? 'fas fa-star text-amber-400' : 'far fa-star text-muted/30'"></i>
+              }
+            </div>
+          </div>
+          <p class="text-sm text-muted leading-relaxed pt-1">{{ rev.comment }}</p>
+        </div>
+        }
+        } @else {
+        <div class="bg-bg-secondary border border-glass-border rounded-2xl p-8 text-center text-sm text-muted">
+          No written reviews yet. Be the first to review this product!
+        </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Products -->
+  @if (relatedProducts.length > 0) {
+  <section class="mt-20 pt-14 border-t border-glass-border">
+    <div class="flex items-center justify-between mb-8">
+      <h2 class="text-2xl sm:text-3xl font-black text-main">You May Also Like</h2>
+      <a routerLink="/products" [queryParams]="{category: product.category}"
+        class="text-xs font-black uppercase tracking-wider text-red-600 hover:underline">
+        View All <i class="fas fa-arrow-right ml-1"></i>
+      </a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      @for (item of relatedProducts; track item.id) {
+      <app-product-card [product]="item"></app-product-card>
+      }
+    </div>
+  </section>
+  }
+  }
+</div>

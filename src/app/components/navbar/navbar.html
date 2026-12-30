@@ -1,0 +1,168 @@
+<nav class="sticky top-0 z-50 glass border-b border-glass-border">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-20">
+      <!-- Logo -->
+      <a routerLink="/" (click)="closeMenu()" class="flex items-center gap-3 group shrink-0">
+        <div class="bg-gradient-to-br from-red-600 to-red-800 w-11 h-11 rounded-2xl flex items-center justify-center shadow-lg shadow-red-600/25 group-hover:scale-105 transition-transform">
+          <i class="fas fa-mobile-alt text-lg text-white"></i>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-xl sm:text-2xl font-black tracking-tight text-main leading-none uppercase">
+            MOBILE<span class="text-red-600">GEAR</span>
+          </span>
+          <span class="text-[9px] font-bold tracking-[0.28em] text-muted uppercase mt-0.5">Smart Tech Store</span>
+        </div>
+      </a>
+
+      <!-- Desktop Links -->
+      <div class="hidden lg:flex items-center gap-8">
+        <a routerLink="/" routerLinkActive="text-red-600" [routerLinkActiveOptions]="{exact: true}"
+          class="text-xs font-extrabold uppercase tracking-[0.2em] text-muted hover:text-main transition-colors">
+          Home
+        </a>
+        <a routerLink="/products" routerLinkActive="text-red-600"
+          class="text-xs font-extrabold uppercase tracking-[0.2em] text-muted hover:text-main transition-colors">
+          Catalog
+        </a>
+        @if (authService.isAuthenticated()) {
+        <a routerLink="/orders" routerLinkActive="text-red-600"
+          class="text-xs font-extrabold uppercase tracking-[0.2em] text-muted hover:text-main transition-colors">
+          Orders
+        </a>
+        }
+        @if (authService.isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="text-red-600"
+          class="text-xs font-extrabold uppercase tracking-[0.2em] text-red-500 hover:text-red-600 transition-colors flex items-center gap-1.5">
+          <i class="fas fa-shield-alt text-[11px]"></i>
+          <span>Admin</span>
+        </a>
+        }
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Theme Toggle -->
+        <button (click)="themeService.toggleTheme()" aria-label="Toggle theme"
+          class="w-10 h-10 sm:w-11 sm:h-11 bg-bg-secondary rounded-xl border border-glass-border flex items-center justify-center hover:border-red-500/40 transition-all active:scale-95">
+          @if (themeService.isDarkMode()) {
+          <i class="fas fa-sun text-amber-400 text-sm"></i>
+          } @else {
+          <i class="fas fa-moon text-red-600 text-sm"></i>
+          }
+        </button>
+
+        <!-- Wishlist -->
+        <a routerLink="/wishlist" (click)="closeMenu()" aria-label="Wishlist"
+          class="relative w-10 h-10 sm:w-11 sm:h-11 bg-bg-secondary rounded-xl border border-glass-border flex items-center justify-center text-muted hover:text-red-500 hover:border-red-500/40 transition-all">
+          <i class="far fa-heart text-sm"></i>
+          @if (wishlistService.count() > 0) {
+          <span class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-black rounded-md min-w-[18px] h-[18px] px-1 flex items-center justify-center">
+            {{ wishlistService.count() }}
+          </span>
+          }
+        </a>
+
+        <!-- Cart -->
+        <a routerLink="/cart" (click)="closeMenu()" aria-label="Shopping cart"
+          class="relative w-10 h-10 sm:w-11 sm:h-11 bg-bg-secondary rounded-xl border border-glass-border flex items-center justify-center text-muted hover:text-main hover:border-red-500/40 transition-all">
+          <i class="fas fa-shopping-bag text-sm"></i>
+          @if (cartService.totalItems() > 0) {
+          <span class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-black rounded-md min-w-[18px] h-[18px] px-1 flex items-center justify-center shadow-md shadow-red-600/30">
+            {{ cartService.totalItems() }}
+          </span>
+          }
+        </a>
+
+        <!-- Desktop Auth -->
+        <div class="hidden sm:block">
+          @if (authService.currentUser(); as user) {
+          <div class="relative group">
+            <button class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 bg-bg-secondary border border-glass-border rounded-xl hover:border-red-500/40 transition-all">
+              <div class="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center text-white text-xs font-black">
+                {{ (user.displayName || user.name || user.email || 'U').charAt(0).toUpperCase() }}
+              </div>
+              <span class="hidden md:block font-bold text-xs text-main max-w-[110px] truncate">
+                {{ user.displayName || user.name || user.email.split('@')[0] }}
+              </span>
+              <i class="fas fa-chevron-down text-[9px] text-muted"></i>
+            </button>
+
+            <div class="absolute right-0 mt-2 w-60 glass rounded-2xl shadow-2xl py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 border border-glass-border">
+              <div class="px-4 py-3 border-b border-glass-border">
+                <p class="text-xs font-black text-main truncate">{{ user.displayName || user.name }}</p>
+                <p class="text-[11px] text-muted truncate">{{ user.email }}</p>
+                <span class="inline-block mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider"
+                  [ngClass]="user.role === 'admin' ? 'bg-red-500/15 text-red-500' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'">
+                  {{ user.role }}
+                </span>
+              </div>
+              <a routerLink="/profile" class="flex items-center gap-3 px-4 py-2.5 text-xs font-bold text-main hover:bg-red-500/10 hover:text-red-500 transition-colors">
+                <i class="fas fa-user w-4 text-muted"></i> My Profile
+              </a>
+              <a routerLink="/orders" class="flex items-center gap-3 px-4 py-2.5 text-xs font-bold text-main hover:bg-red-500/10 hover:text-red-500 transition-colors">
+                <i class="fas fa-box-open w-4 text-muted"></i> My Orders
+              </a>
+              <a routerLink="/wishlist" class="flex items-center gap-3 px-4 py-2.5 text-xs font-bold text-main hover:bg-red-500/10 hover:text-red-500 transition-colors">
+                <i class="fas fa-heart w-4 text-muted"></i> Wishlist
+              </a>
+              @if (user.role === 'admin') {
+              <a routerLink="/admin" class="flex items-center gap-3 px-4 py-2.5 text-xs font-bold text-red-500 hover:bg-red-500/10 transition-colors">
+                <i class="fas fa-chart-line w-4"></i> Admin Dashboard
+              </a>
+              }
+              <hr class="my-1.5 border-glass-border">
+              <button (click)="onLogout()" class="w-full flex items-center gap-3 px-4 py-2.5 text-xs font-bold text-red-500 hover:bg-red-500/10 transition-colors">
+                <i class="fas fa-sign-out-alt w-4"></i> Sign Out
+              </button>
+            </div>
+          </div>
+          } @else {
+          <a routerLink="/login"
+            class="inline-flex items-center px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg shadow-red-600/20 transition-all active:scale-95">
+            Sign In
+          </a>
+          }
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button (click)="toggleMenu()" aria-label="Open menu"
+          class="lg:hidden w-10 h-10 bg-bg-secondary rounded-xl border border-glass-border flex items-center justify-center text-main">
+          <i class="fas text-sm" [ngClass]="isMenuOpen ? 'fa-times' : 'fa-bars'"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  @if (isMenuOpen) {
+  <div class="lg:hidden border-t border-glass-border bg-main px-4 py-4 space-y-2 shadow-xl">
+    <a routerLink="/" (click)="closeMenu()" class="block px-4 py-3 rounded-xl font-bold text-sm text-main hover:bg-bg-secondary">Home</a>
+    <a routerLink="/products" (click)="closeMenu()" class="block px-4 py-3 rounded-xl font-bold text-sm text-main hover:bg-bg-secondary">Catalog</a>
+    <a routerLink="/wishlist" (click)="closeMenu()" class="block px-4 py-3 rounded-xl font-bold text-sm text-main hover:bg-bg-secondary">
+      Wishlist ({{ wishlistService.count() }})
+    </a>
+    <a routerLink="/cart" (click)="closeMenu()" class="block px-4 py-3 rounded-xl font-bold text-sm text-main hover:bg-bg-secondary">
+      Cart ({{ cartService.totalItems() }})
+    </a>
+
+    @if (authService.currentUser(); as user) {
+    <hr class="border-glass-border my-2">
+    <div class="px-4 py-2">
+      <p class="text-xs font-black text-main">{{ user.displayName || user.name }}</p>
+      <p class="text-[11px] text-muted">{{ user.email }}</p>
+    </div>
+    <a routerLink="/profile" (click)="closeMenu()" class="block px-4 py-3 rounded-xl font-bold text-sm text-main hover:bg-bg-secondary">My Profile</a>
+    <a routerLink="/orders" (click)="closeMenu()" class="block px-4 py-3 rounded-xl font-bold text-sm text-main hover:bg-bg-secondary">My Orders</a>
+    @if (user.role === 'admin') {
+    <a routerLink="/admin" (click)="closeMenu()" class="block px-4 py-3 rounded-xl font-bold text-sm text-red-500 hover:bg-red-500/10">Admin Dashboard</a>
+    }
+    <button (click)="onLogout()" class="w-full text-left px-4 py-3 rounded-xl font-bold text-sm text-red-500 hover:bg-red-500/10">Sign Out</button>
+    } @else {
+    <div class="pt-2 flex gap-2">
+      <a routerLink="/login" (click)="closeMenu()" class="flex-1 text-center py-3 rounded-xl bg-red-600 text-white font-bold text-sm">Sign In</a>
+      <a routerLink="/register" (click)="closeMenu()" class="flex-1 text-center py-3 rounded-xl bg-bg-secondary border border-glass-border text-main font-bold text-sm">Register</a>
+    </div>
+    }
+  </div>
+  }
+</nav>

@@ -1,0 +1,82 @@
+<footer class="mt-24 border-t border-glass-border bg-bg-secondary pt-16 pb-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-14">
+      <!-- Brand -->
+      <div class="space-y-4">
+        <a routerLink="/" class="inline-flex items-center gap-3">
+          <div class="bg-gradient-to-br from-red-600 to-red-800 w-10 h-10 rounded-xl flex items-center justify-center shadow-lg">
+            <i class="fas fa-mobile-alt text-white"></i>
+          </div>
+          <span class="text-2xl font-black tracking-tight text-main uppercase">
+            MOBILE<span class="text-red-600">GEAR</span>
+          </span>
+        </a>
+        <p class="text-muted text-sm leading-relaxed">
+          Your full-stack destination for flagship smartphones, studio audio, wearables, tablets, and precision accessories.
+        </p>
+        <div class="flex gap-3">
+          <a href="#" aria-label="Instagram"
+            class="w-10 h-10 rounded-xl bg-main border border-glass-border flex items-center justify-center text-muted hover:bg-red-600 hover:text-white hover:border-red-600 transition-all">
+            <i class="fab fa-instagram"></i>
+          </a>
+          <a href="#" aria-label="Twitter"
+            class="w-10 h-10 rounded-xl bg-main border border-glass-border flex items-center justify-center text-muted hover:bg-red-600 hover:text-white hover:border-red-600 transition-all">
+            <i class="fab fa-twitter"></i>
+          </a>
+          <a href="#" aria-label="YouTube"
+            class="w-10 h-10 rounded-xl bg-main border border-glass-border flex items-center justify-center text-muted hover:bg-red-600 hover:text-white hover:border-red-600 transition-all">
+            <i class="fab fa-youtube"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="space-y-4">
+        <h4 class="text-xs font-black uppercase tracking-[0.25em] text-red-600">Store</h4>
+        <ul class="space-y-2.5 text-sm font-semibold">
+          <li><a routerLink="/" class="text-muted hover:text-red-500 transition-colors">Home</a></li>
+          <li><a routerLink="/products" class="text-muted hover:text-red-500 transition-colors">All Products</a></li>
+          <li><a routerLink="/wishlist" class="text-muted hover:text-red-500 transition-colors">Wishlist</a></li>
+          <li><a routerLink="/cart" class="text-muted hover:text-red-500 transition-colors">Shopping Bag</a></li>
+          <li><a routerLink="/orders" class="text-muted hover:text-red-500 transition-colors">Order History</a></li>
+        </ul>
+      </div>
+
+      <!-- Categories -->
+      <div class="space-y-4">
+        <h4 class="text-xs font-black uppercase tracking-[0.25em] text-red-600">Categories</h4>
+        <ul class="space-y-2.5 text-sm font-semibold">
+          <li><a routerLink="/products" [queryParams]="{category: 'mobile'}" class="text-muted hover:text-red-500 transition-colors">Smartphones</a></li>
+          <li><a routerLink="/products" [queryParams]="{category: 'audio'}" class="text-muted hover:text-red-500 transition-colors">Audio &amp; Earbuds</a></li>
+          <li><a routerLink="/products" [queryParams]="{category: 'wearable'}" class="text-muted hover:text-red-500 transition-colors">Wearables</a></li>
+          <li><a routerLink="/products" [queryParams]="{category: 'tablet'}" class="text-muted hover:text-red-500 transition-colors">Tablets</a></li>
+          <li><a routerLink="/products" [queryParams]="{category: 'accessory'}" class="text-muted hover:text-red-500 transition-colors">Accessories</a></li>
+        </ul>
+      </div>
+
+      <!-- Newsletter -->
+      <div class="space-y-4">
+        <h4 class="text-xs font-black uppercase tracking-[0.25em] text-red-600">Newsletter</h4>
+        <p class="text-muted text-sm leading-relaxed">Get early access to launches, flash deals, and tech drops.</p>
+        <form (ngSubmit)="onSubscribe()" class="flex gap-2">
+          <input type="email" [(ngModel)]="newsletterEmail" name="newsletterEmail" required
+            placeholder="you@example.com"
+            class="flex-1 min-w-0 bg-main border border-glass-border rounded-xl px-4 py-3 text-sm font-medium text-main outline-none focus:border-red-500 transition-colors">
+          <button type="submit" [disabled]="subscribing"
+            class="px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm transition-colors disabled:opacity-60 shrink-0">
+            @if (subscribing) {
+            <i class="fas fa-spinner fa-spin"></i>
+            } @else {
+            <i class="fas fa-arrow-right"></i>
+            }
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="border-t border-glass-border pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-muted font-semibold">
+      <p>&copy; {{ year }} MobileGear. Built with Angular &amp; Express.</p>
+      <p>Multi-device LAN ready &bull; Secure JWT auth &amp; persistent storage</p>
+    </div>
+  </div>
+</footer>

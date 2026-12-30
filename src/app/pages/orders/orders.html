@@ -1,0 +1,113 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 min-h-screen">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+    <div>
+      <span class="text-red-600 font-black text-xs uppercase tracking-[0.25em]">Order History</span>
+      <h1 class="text-3xl sm:text-5xl font-black text-main tracking-tight mt-1">My Orders</h1>
+    </div>
+    <button (click)="loadOrders()"
+      class="px-5 py-2.5 rounded-xl bg-bg-secondary border border-glass-border text-xs font-bold text-main hover:border-red-500/40 w-fit">
+      <i class="fas fa-sync-alt mr-2"></i> Refresh
+    </button>
+  </div>
+
+  @if (error) {
+  <div class="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-500 text-sm font-bold">
+    {{ error }}
+  </div>
+  }
+
+  @if (loading) {
+  <div class="flex justify-center py-24">
+    <div class="w-12 h-12 border-4 border-red-500/30 border-t-red-600 rounded-full animate-spin"></div>
+  </div>
+  } @else if (orders.length > 0) {
+  <div class="space-y-6">
+    @for (order of orders; track order._id) {
+    <div class="glass rounded-3xl p-6 sm:p-8 border border-glass-border space-y-6">
+      <!-- Top Bar -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-glass-border pb-5">
+        <div class="flex flex-wrap gap-6 sm:gap-10">
+          <div>
+            <p class="text-[10px] font-bold text-muted uppercase tracking-wider">Order ID</p>
+            <p class="text-base font-black text-main">{{ order.orderNumber || order._id.slice(-10) }}</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-muted uppercase tracking-wider">Placed On</p>
+            <p class="text-sm font-bold text-main">{{ order.createdAt | date:'mediumDate' }}</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-muted uppercase tracking-wider">Payment</p>
+            <p class="text-sm font-bold text-main">
+              {{ order.paymentMethod }}
+              <span class="ml-1.5 px-2 py-0.5 rounded-md text-[10px] font-black uppercase" [ngClass]="getStatusClass(order.paymentStatus)">
+                {{ order.paymentStatus }}
+              </span>
+            </p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-muted uppercase tracking-wider">Total</p>
+            <p class="text-base font-black text-red-600">₹{{ order.totalAmount | number:'1.0-0' }}</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider" [ngClass]="getStatusClass(order.orderStatus)">
+            {{ order.orderStatus }}
+          </span>
+          @if (canCancel(order)) {
+          <button (click)="cancelOrder(order)"
+            class="px-4 py-1.5 rounded-xl border border-red-500/30 text-red-500 hover:bg-red-500/10 text-xs font-bold transition-colors">
+            Cancel
+          </button>
+          }
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="grid lg:grid-cols-2 gap-8">
+        <div class="space-y-3">
+          <p class="text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Items ({{ order.items.length }})</p>
+          @for (item of order.items; track item.productId) {
+          <a [routerLink]="['/products', item.productId]"
+            class="flex items-center gap-4 p-2.5 rounded-2xl hover:bg-bg-secondary transition-colors">
+            <div class="w-14 h-14 rounded-xl bg-bg-secondary border border-glass-border overflow-hidden p-1 shrink-0">
+              <img [src]="item.imageUrl" [alt]="item.name" class="w-full h-full object-cover rounded-lg">
+            </div>
+            <div class="flex-grow min-w-0">
+              <p class="font-bold text-sm text-main truncate">{{ item.name }}</p>
+              <p class="text-xs text-muted font-semibold">Qty: {{ item.quantity }}</p>
+            </div>
+            <span class="font-black text-sm text-main shrink-0">₹{{ (item.price * item.quantity) | number:'1.0-0' }}</span>
+          </a>
+          }
+        </div>
+
+        <div class="bg-bg-secondary rounded-2xl p-5 border border-glass-border space-y-2 h-fit">
+          <p class="text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Shipping Address</p>
+          <p class="text-sm font-black text-main">{{ order.shippingAddress.name }}</p>
+          <p class="text-sm text-muted leading-relaxed">
+            {{ order.shippingAddress.address }}, {{ order.shippingAddress.city }}<br>
+            {{ order.shippingAddress.state }} - {{ order.shippingAddress.zip }}
+          </p>
+          <p class="text-xs font-bold text-main pt-2 flex items-center gap-2">
+            <i class="fas fa-phone text-red-600"></i> {{ order.shippingAddress.phone }}
+          </p>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+  } @else {
+  <div class="text-center py-24 glass rounded-3xl border border-glass-border px-6">
+    <div class="w-20 h-20 bg-bg-secondary rounded-3xl flex items-center justify-center mx-auto mb-6 text-muted">
+      <i class="fas fa-box-open text-3xl"></i>
+    </div>
+    <h2 class="text-2xl font-black text-main mb-2">No orders yet</h2>
+    <p class="text-muted text-sm mb-8">Once you complete a purchase, your order details will appear here.</p>
+    <a routerLink="/products"
+      class="inline-flex items-center gap-2 px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm">
+      Browse Products
+    </a>
+  </div>
+  }
+</div>

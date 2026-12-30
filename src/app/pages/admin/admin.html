@@ -1,0 +1,376 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 min-h-screen space-y-8">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+      <span class="text-red-600 font-black text-xs uppercase tracking-[0.25em]">Management Console</span>
+      <h1 class="text-3xl sm:text-5xl font-black text-main tracking-tight mt-1">Admin Dashboard</h1>
+    </div>
+    <div class="flex items-center gap-3">
+      @if (stats) {
+      <span class="px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-wider">
+        DB: {{ stats.dbMode }}
+      </span>
+      }
+      <button (click)="openCreateModal()"
+        class="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-lg shadow-red-600/20 flex items-center gap-2">
+        <i class="fas fa-plus"></i> Add Product
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex flex-wrap gap-2 border-b border-glass-border pb-4">
+    <button (click)="activeTab = 'overview'"
+      class="px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all"
+      [ngClass]="activeTab === 'overview' ? 'bg-red-600 text-white' : 'bg-bg-secondary text-main border border-glass-border'">
+      <i class="fas fa-chart-pie mr-2"></i>Overview
+    </button>
+    <button (click)="activeTab = 'products'"
+      class="px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all"
+      [ngClass]="activeTab === 'products' ? 'bg-red-600 text-white' : 'bg-bg-secondary text-main border border-glass-border'">
+      <i class="fas fa-box mr-2"></i>Products ({{ products.length }})
+    </button>
+    <button (click)="activeTab = 'orders'"
+      class="px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all"
+      [ngClass]="activeTab === 'orders' ? 'bg-red-600 text-white' : 'bg-bg-secondary text-main border border-glass-border'">
+      <i class="fas fa-receipt mr-2"></i>Orders ({{ orders.length }})
+    </button>
+    <button (click)="activeTab = 'users'"
+      class="px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all"
+      [ngClass]="activeTab === 'users' ? 'bg-red-600 text-white' : 'bg-bg-secondary text-main border border-glass-border'">
+      <i class="fas fa-users mr-2"></i>Users ({{ users.length }})
+    </button>
+  </div>
+
+  <!-- Overview Tab -->
+  @if (activeTab === 'overview') {
+  @if (stats) {
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+    <div class="glass rounded-3xl p-6 border border-glass-border">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-muted">Total Revenue</p>
+      <p class="text-2xl sm:text-3xl font-black text-main mt-2">₹{{ stats.totalRevenue | number:'1.0-0' }}</p>
+      <p class="text-[11px] font-semibold text-emerald-500 mt-1">Excluding cancelled</p>
+    </div>
+    <div class="glass rounded-3xl p-6 border border-glass-border">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-muted">Total Orders</p>
+      <p class="text-2xl sm:text-3xl font-black text-main mt-2">{{ stats.totalOrders }}</p>
+      <p class="text-[11px] font-semibold text-muted mt-1">{{ stats.subscribers }} newsletter subs</p>
+    </div>
+    <div class="glass rounded-3xl p-6 border border-glass-border">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-muted">Catalog Items</p>
+      <p class="text-2xl sm:text-3xl font-black text-main mt-2">{{ stats.totalProducts }}</p>
+      <p class="text-[11px] font-semibold text-amber-500 mt-1">{{ stats.lowStockCount }} low stock (&le;10)</p>
+    </div>
+    <div class="glass rounded-3xl p-6 border border-glass-border">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-muted">Registered Users</p>
+      <p class="text-2xl sm:text-3xl font-black text-main mt-2">{{ stats.totalUsers }}</p>
+      <p class="text-[11px] font-semibold text-muted mt-1">Active accounts</p>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <!-- Status Breakdown -->
+    <div class="glass rounded-3xl p-6 border border-glass-border space-y-4">
+      <h2 class="text-base font-black text-main">Orders by Status</h2>
+      <div class="space-y-3">
+        @for (entry of getObjectEntries(stats.statusBreakdown); track entry.key) {
+        <div class="flex items-center justify-between text-sm">
+          <span class="px-3 py-1 rounded-lg text-xs font-black uppercase" [ngClass]="getStatusClass(entry.key)">
+            {{ entry.key }}
+          </span>
+          <span class="font-black text-main">{{ entry.value }}</span>
+        </div>
+        } @empty {
+        <p class="text-sm text-muted">No orders placed yet.</p>
+        }
+      </div>
+    </div>
+
+    <!-- Category Revenue -->
+    <div class="glass rounded-3xl p-6 border border-glass-border space-y-4">
+      <h2 class="text-base font-black text-main">Revenue by Category</h2>
+      <div class="space-y-3">
+        @for (entry of getObjectEntries(stats.categoryRevenue); track entry.key) {
+        <div class="flex items-center justify-between text-sm">
+          <span class="font-bold text-main capitalize">{{ entry.key }}</span>
+          <span class="font-black text-red-600">₹{{ entry.value | number:'1.0-0' }}</span>
+        </div>
+        } @empty {
+        <p class="text-sm text-muted">No sales data yet.</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Orders -->
+  <div class="glass rounded-3xl p-6 border border-glass-border">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-base font-black text-main">Recent Orders</h2>
+      <button (click)="activeTab = 'orders'" class="text-xs font-black text-red-600 uppercase hover:underline">Manage All</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-[11px] uppercase tracking-wider text-muted border-b border-glass-border">
+          <tr>
+            <th class="py-3 pr-4">Order</th>
+            <th class="py-3 pr-4">Customer</th>
+            <th class="py-3 pr-4">Amount</th>
+            <th class="py-3 pr-4">Status</th>
+            <th class="py-3">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of stats.recentOrders; track o._id) {
+          <tr class="border-b border-glass-border/50">
+            <td class="py-3 pr-4 font-bold text-main">{{ o.orderNumber || o._id.slice(-8) }}</td>
+            <td class="py-3 pr-4 text-muted">{{ o.shippingAddress.name || o.userEmail }}</td>
+            <td class="py-3 pr-4 font-black text-main">₹{{ o.totalAmount | number:'1.0-0' }}</td>
+            <td class="py-3 pr-4">
+              <span class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase" [ngClass]="getStatusClass(o.orderStatus)">
+                {{ o.orderStatus }}
+              </span>
+            </td>
+            <td class="py-3 text-muted">{{ o.createdAt | date:'shortDate' }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  }
+  }
+
+  <!-- Products Tab -->
+  @if (activeTab === 'products') {
+  <div class="space-y-4">
+    <div class="flex flex-col sm:flex-row gap-3 justify-between">
+      <input type="text" [(ngModel)]="productSearch" placeholder="Filter products by name, brand, or category..."
+        class="w-full sm:max-w-md px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+      <button (click)="openCreateModal()" class="px-5 py-3 bg-red-600 text-white rounded-xl text-xs font-black uppercase tracking-wider shrink-0">
+        <i class="fas fa-plus mr-2"></i>New Product
+      </button>
+    </div>
+
+    <div class="glass rounded-3xl border border-glass-border overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-bg-secondary text-[11px] uppercase tracking-wider text-muted border-b border-glass-border">
+            <tr>
+              <th class="py-3.5 px-4">Product</th>
+              <th class="py-3.5 px-4">Category</th>
+              <th class="py-3.5 px-4">Price</th>
+              <th class="py-3.5 px-4">Stock</th>
+              <th class="py-3.5 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of filteredProducts; track p.id) {
+            <tr class="border-b border-glass-border/50 hover:bg-bg-secondary/50 transition-colors">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-3">
+                  <img [src]="p.imageUrl" [alt]="p.name" class="w-11 h-11 rounded-xl object-cover border border-glass-border shrink-0">
+                  <div class="min-w-0">
+                    <p class="font-bold text-main truncate max-w-[260px]">{{ p.name }}</p>
+                    <p class="text-[11px] text-muted">{{ p.brand }} &bull; {{ p.id }}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-4 capitalize text-muted font-semibold">{{ p.category }}</td>
+              <td class="py-3 px-4 font-black text-main">₹{{ p.price | number:'1.0-0' }}</td>
+              <td class="py-3 px-4">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-black"
+                  [ngClass]="p.stock <= 10 ? 'bg-red-500/15 text-red-500' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'">
+                  {{ p.stock }}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
+                <button (click)="openEditModal(p)" class="px-3 py-1.5 rounded-lg bg-bg-secondary border border-glass-border text-xs font-bold text-main hover:border-red-500/40">
+                  Edit
+                </button>
+                <button (click)="deleteProduct(p)" class="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-xs font-bold transition-colors">
+                  Delete
+                </button>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Orders Tab -->
+  @if (activeTab === 'orders') {
+  <div class="glass rounded-3xl border border-glass-border overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-bg-secondary text-[11px] uppercase tracking-wider text-muted border-b border-glass-border">
+          <tr>
+            <th class="py-3.5 px-4">Order</th>
+            <th class="py-3.5 px-4">Customer</th>
+            <th class="py-3.5 px-4">Items</th>
+            <th class="py-3.5 px-4">Total</th>
+            <th class="py-3.5 px-4">Payment</th>
+            <th class="py-3.5 px-4">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of orders; track order._id) {
+          <tr class="border-b border-glass-border/50">
+            <td class="py-3.5 px-4">
+              <p class="font-bold text-main">{{ order.orderNumber || order._id.slice(-8) }}</p>
+              <p class="text-[11px] text-muted">{{ order.createdAt | date:'mediumDate' }}</p>
+            </td>
+            <td class="py-3.5 px-4">
+              <p class="font-bold text-main">{{ order.shippingAddress.name }}</p>
+              <p class="text-[11px] text-muted">{{ order.shippingAddress.city }} &bull; {{ order.shippingAddress.phone }}</p>
+            </td>
+            <td class="py-3.5 px-4 text-muted font-semibold">{{ order.items.length }} items</td>
+            <td class="py-3.5 px-4 font-black text-main">₹{{ order.totalAmount | number:'1.0-0' }}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase" [ngClass]="getStatusClass(order.paymentStatus)">
+                {{ order.paymentMethod }} &bull; {{ order.paymentStatus }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4">
+              <select [ngModel]="order.orderStatus" (ngModelChange)="changeOrderStatus(order, $event)"
+                class="px-3 py-1.5 rounded-xl bg-main border border-glass-border text-xs font-bold text-main outline-none focus:border-red-500">
+                @for (st of orderStatuses; track st) {
+                <option [value]="st">{{ st }}</option>
+                }
+              </select>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  }
+
+  <!-- Users Tab -->
+  @if (activeTab === 'users') {
+  <div class="glass rounded-3xl border border-glass-border overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-bg-secondary text-[11px] uppercase tracking-wider text-muted border-b border-glass-border">
+          <tr>
+            <th class="py-3.5 px-4">User</th>
+            <th class="py-3.5 px-4">Email</th>
+            <th class="py-3.5 px-4">Role</th>
+            <th class="py-3.5 px-4">Joined</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of users; track u.uid) {
+          <tr class="border-b border-glass-border/50">
+            <td class="py-3.5 px-4 font-bold text-main">{{ u.displayName || u.name }}</td>
+            <td class="py-3.5 px-4 text-muted">{{ u.email }}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase"
+                [ngClass]="u.role === 'admin' ? 'bg-red-500/15 text-red-500' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'">
+                {{ u.role }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-muted">{{ u.createdAt | date:'mediumDate' }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  }
+
+  <!-- Create/Edit Product Modal -->
+  @if (showForm) {
+  <div class="fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl border border-glass-border w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5 bg-main">
+      <div class="flex items-center justify-between border-b border-glass-border pb-4">
+        <h2 class="text-xl font-black text-main">{{ editingId ? 'Edit Product' : 'Add New Product' }}</h2>
+        <button (click)="closeModal()" class="w-9 h-9 rounded-xl bg-bg-secondary text-muted hover:text-red-500">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <form (ngSubmit)="saveProduct()" class="space-y-4">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-muted uppercase">Product Name *</label>
+            <input type="text" [(ngModel)]="form.name" name="name" required
+              class="w-full px-4 py-2.5 bg-bg-secondary border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-muted uppercase">Brand</label>
+            <input type="text" [(ngModel)]="form.brand" name="brand" placeholder="Apple, Samsung..."
+              class="w-full px-4 py-2.5 bg-bg-secondary border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-muted uppercase">Category</label>
+            <select [(ngModel)]="form.category" name="category"
+              class="w-full px-3 py-2.5 bg-bg-secondary border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500 capitalize">
+              @for (c of categories; track c) {
+              <option [value]="c">{{ c }}</option>
+              }
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-muted uppercase">Price (₹) *</label>
+            <input type="number" [(ngModel)]="form.price" name="price" min="1" required
+              class="w-full px-4 py-2.5 bg-bg-secondary border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-muted uppercase">Stock</label>
+            <input type="number" [(ngModel)]="form.stock" name="stock" min="0" required
+              class="w-full px-4 py-2.5 bg-bg-secondary border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-muted uppercase">MRP / Original Price (₹)</label>
+            <input type="number" [(ngModel)]="form.originalPrice" name="originalPrice" min="0"
+              class="w-full px-4 py-2.5 bg-bg-secondary border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-muted uppercase">Seller</label>
+            <input type="text" [(ngModel)]="form.seller" name="seller"
+              class="w-full px-4 py-2.5 bg-bg-secondary border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-muted uppercase">Description</label>
+          <textarea [(ngModel)]="form.description" name="description" rows="3"
+            class="w-full px-4 py-2.5 bg-bg-secondary border border-glass-border rounded-xl text-sm text-main outline-none focus:border-red-500"></textarea>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-muted uppercase">Image URLs (one per line)</label>
+          <textarea [(ngModel)]="form.imageUrlsText" name="imageUrlsText" rows="3"
+            class="w-full px-4 py-2.5 bg-bg-secondary border border-glass-border rounded-xl text-xs font-mono text-main outline-none focus:border-red-500"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2.5 text-sm font-bold text-main cursor-pointer">
+          <input type="checkbox" [(ngModel)]="form.featured" name="featured" class="w-4 h-4 accent-red-600">
+          <span>Feature this product on the homepage</span>
+        </label>
+
+        <div class="flex justify-end gap-3 pt-4 border-t border-glass-border">
+          <button type="button" (click)="closeModal()"
+            class="px-5 py-2.5 rounded-xl bg-bg-secondary border border-glass-border text-xs font-bold text-main">
+            Cancel
+          </button>
+          <button type="submit" [disabled]="savingProduct"
+            class="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider disabled:opacity-50">
+            {{ savingProduct ? 'Saving...' : (editingId ? 'Save Changes' : 'Create Product') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
+</div>

@@ -1,0 +1,59 @@
+<div class="min-h-[80vh] flex items-center justify-center px-4 py-16">
+  <div class="w-full max-w-md glass rounded-3xl shadow-2xl border border-glass-border p-8 sm:p-10 space-y-6">
+    <div class="text-center">
+      <div class="w-14 h-14 bg-gradient-to-br from-red-600 to-red-800 rounded-2xl flex items-center justify-center text-white mx-auto mb-5 shadow-lg shadow-red-600/25">
+        <i class="fas fa-right-to-bracket text-xl"></i>
+      </div>
+      <h1 class="text-3xl font-black text-main tracking-tight">Welcome Back</h1>
+      <p class="text-muted text-sm mt-1.5">Sign in to your MobileGear account</p>
+    </div>
+
+    <!-- Quick Demo Credentials -->
+    <div class="grid grid-cols-2 gap-2.5">
+      <button type="button" (click)="fillDemo('user')"
+        class="py-2.5 px-3 rounded-xl bg-bg-secondary border border-glass-border hover:border-red-500/40 text-xs font-bold text-main transition-colors">
+        <i class="fas fa-user mr-1.5 text-red-600"></i> Demo User
+      </button>
+      <button type="button" (click)="fillDemo('admin')"
+        class="py-2.5 px-3 rounded-xl bg-bg-secondary border border-glass-border hover:border-red-500/40 text-xs font-bold text-main transition-colors">
+        <i class="fas fa-shield-alt mr-1.5 text-red-600"></i> Demo Admin
+      </button>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="space-y-4">
+      @if (error) {
+      <div class="p-3.5 bg-red-500/10 border border-red-500/30 text-red-500 rounded-xl text-xs font-bold flex items-center gap-2">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>{{ error }}</span>
+      </div>
+      }
+
+      <div class="space-y-1.5">
+        <label class="text-xs font-bold text-muted uppercase tracking-wider">Email Address</label>
+        <input type="email" [(ngModel)]="email" name="email" required placeholder="you@example.com"
+          class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500 transition-colors">
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-xs font-bold text-muted uppercase tracking-wider">Password</label>
+        <input type="password" [(ngModel)]="password" name="password" required placeholder="••••••••"
+          class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500 transition-colors">
+      </div>
+
+      <button type="submit" [disabled]="loading"
+        class="w-full py-3.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-black text-sm uppercase tracking-wider shadow-lg shadow-red-600/20 active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2 transition-all">
+        @if (loading) {
+        <i class="fas fa-spinner fa-spin"></i>
+        <span>Signing in...</span>
+        } @else {
+        <span>Sign In</span>
+        }
+      </button>
+    </form>
+
+    <div class="text-center text-sm pt-2 border-t border-glass-border">
+      <span class="text-muted">Don't have an account?</span>
+      <a routerLink="/register" class="ml-1.5 font-bold text-red-600 hover:underline">Create one</a>
+    </div>
+  </div>
+</div>

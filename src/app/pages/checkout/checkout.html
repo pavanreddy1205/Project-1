@@ -1,0 +1,198 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 min-h-screen">
+  @if (!success) {
+  <div class="mb-8">
+    <span class="text-red-600 font-black text-xs uppercase tracking-[0.25em]">Checkout</span>
+    <h1 class="text-3xl sm:text-5xl font-black text-main tracking-tight mt-1">Complete Your Order</h1>
+  </div>
+
+  @if (error) {
+  <div class="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-500 text-sm font-bold flex items-center gap-3">
+    <i class="fas fa-exclamation-circle"></i>
+    <span>{{ error }}</span>
+  </div>
+  }
+
+  <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+    <form (ngSubmit)="onPlaceOrder()" class="lg:col-span-7 space-y-6">
+      <!-- Contact & Shipping -->
+      <div class="glass rounded-3xl p-6 sm:p-8 border border-glass-border space-y-5">
+        <h2 class="text-lg font-black text-main border-b border-glass-border pb-3 flex items-center gap-2.5">
+          <i class="fas fa-map-marker-alt text-red-600"></i>
+          Shipping Details
+        </h2>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-muted uppercase tracking-wider">Full Name *</label>
+            <input type="text" [(ngModel)]="address.fullName" name="fullName" required placeholder="John Doe"
+              class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-muted uppercase tracking-wider">Email *</label>
+            <input type="email" [(ngModel)]="address.email" name="email" required placeholder="you@example.com"
+              class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-muted uppercase tracking-wider">Street Address *</label>
+          <input type="text" [(ngModel)]="address.street" name="street" required placeholder="House / Flat, Street, Landmark"
+            class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-muted uppercase tracking-wider">City *</label>
+            <input type="text" [(ngModel)]="address.city" name="city" required placeholder="City"
+              class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-muted uppercase tracking-wider">State *</label>
+            <input type="text" [(ngModel)]="address.state" name="state" required placeholder="State"
+              class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-muted uppercase tracking-wider">PIN / Zip Code *</label>
+            <input type="text" [(ngModel)]="address.zip" name="zip" required placeholder="500001"
+              class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-muted uppercase tracking-wider">Phone Number *</label>
+            <input type="tel" [(ngModel)]="address.phone" name="phone" required placeholder="+91 9876543210"
+              class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Method -->
+      <div class="glass rounded-3xl p-6 sm:p-8 border border-glass-border space-y-5">
+        <h2 class="text-lg font-black text-main border-b border-glass-border pb-3 flex items-center gap-2.5">
+          <i class="fas fa-credit-card text-red-600"></i>
+          Payment Method
+        </h2>
+
+        <div class="grid grid-cols-3 gap-3">
+          <button type="button" (click)="paymentMethod = 'COD'"
+            class="p-4 rounded-2xl border-2 flex flex-col items-center gap-2 transition-all"
+            [ngClass]="paymentMethod === 'COD' ? 'border-red-600 bg-red-600/10 text-red-600' : 'border-glass-border bg-main text-muted hover:text-main'">
+            <i class="fas fa-money-bill-wave text-xl"></i>
+            <span class="text-xs font-black">Cash on Delivery</span>
+          </button>
+          <button type="button" (click)="paymentMethod = 'Card'"
+            class="p-4 rounded-2xl border-2 flex flex-col items-center gap-2 transition-all"
+            [ngClass]="paymentMethod === 'Card' ? 'border-red-600 bg-red-600/10 text-red-600' : 'border-glass-border bg-main text-muted hover:text-main'">
+            <i class="fas fa-credit-card text-xl"></i>
+            <span class="text-xs font-black">Card</span>
+          </button>
+          <button type="button" (click)="paymentMethod = 'UPI'"
+            class="p-4 rounded-2xl border-2 flex flex-col items-center gap-2 transition-all"
+            [ngClass]="paymentMethod === 'UPI' ? 'border-red-600 bg-red-600/10 text-red-600' : 'border-glass-border bg-main text-muted hover:text-main'">
+            <i class="fas fa-mobile-screen-button text-xl"></i>
+            <span class="text-xs font-black">UPI</span>
+          </button>
+        </div>
+
+        @if (paymentMethod === 'Card') {
+        <div class="space-y-4 pt-2">
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-muted uppercase tracking-wider">Card Number</label>
+            <input type="text" [(ngModel)]="cardNumber" name="cardNumber" maxlength="19" placeholder="4242 4242 4242 4242"
+              class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-mono font-bold text-main outline-none focus:border-red-500">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-muted uppercase tracking-wider">Expiry</label>
+              <input type="text" [(ngModel)]="expiryDate" name="expiry" maxlength="5" placeholder="MM/YY"
+                class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-mono font-bold text-main outline-none focus:border-red-500">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-muted uppercase tracking-wider">CVV</label>
+              <input type="password" [(ngModel)]="cvv" name="cvv" maxlength="4" placeholder="123"
+                class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-mono font-bold text-main outline-none focus:border-red-500">
+            </div>
+          </div>
+        </div>
+        }
+
+        @if (paymentMethod === 'UPI') {
+        <div class="space-y-1.5 pt-2">
+          <label class="text-xs font-bold text-muted uppercase tracking-wider">UPI ID</label>
+          <input type="text" [(ngModel)]="upiId" name="upiId" placeholder="yourname@okaxis"
+            class="w-full px-4 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+        </div>
+        }
+      </div>
+
+      <button type="submit" [disabled]="loading || cartService.items().length === 0"
+        class="w-full py-4 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-2xl font-black text-sm uppercase tracking-wider shadow-xl shadow-red-600/25 flex items-center justify-center gap-3 transition-all active:scale-95">
+        @if (loading) {
+        <i class="fas fa-spinner fa-spin"></i>
+        <span>Placing Order...</span>
+        } @else {
+        <span>Place Order &bull; ₹{{ cartService.totalPrice() | number:'1.0-0' }}</span>
+        <i class="fas fa-check-circle"></i>
+        }
+      </button>
+    </form>
+
+    <!-- Summary Sidebar -->
+    <div class="lg:col-span-5 glass rounded-3xl p-6 sm:p-8 border border-glass-border lg:sticky lg:top-28 space-y-6">
+      <h2 class="text-xl font-black text-main border-b border-glass-border pb-4">Order Items ({{ cartService.totalItems() }})</h2>
+
+      <div class="space-y-4 max-h-96 overflow-y-auto pr-1">
+        @for (item of cartService.items(); track item.id) {
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-xl bg-bg-secondary border border-glass-border overflow-hidden p-1 shrink-0">
+            <img [src]="item.product.imageUrl" [alt]="item.product.name" class="w-full h-full object-cover rounded-lg">
+          </div>
+          <div class="flex-grow min-w-0">
+            <p class="font-bold text-sm text-main truncate">{{ item.product.name }}</p>
+            <p class="text-xs text-muted font-semibold">Qty: {{ item.quantity }} &times; ₹{{ item.product.price | number:'1.0-0' }}</p>
+          </div>
+          <span class="font-black text-sm text-main shrink-0">₹{{ (item.product.price * item.quantity) | number:'1.0-0' }}</span>
+        </div>
+        }
+      </div>
+
+      <div class="border-t border-glass-border pt-4 space-y-2.5 text-sm">
+        <div class="flex justify-between text-muted font-semibold">
+          <span>Subtotal</span>
+          <span class="text-main font-bold">₹{{ cartService.totalPrice() | number:'1.0-0' }}</span>
+        </div>
+        <div class="flex justify-between text-muted font-semibold">
+          <span>Delivery</span>
+          <span class="text-emerald-600 dark:text-emerald-400 font-black uppercase text-xs">Free</span>
+        </div>
+        <div class="flex justify-between items-center pt-3 border-t border-glass-border">
+          <span class="text-base font-black text-main">Grand Total</span>
+          <span class="text-3xl font-black text-red-600">₹{{ cartService.totalPrice() | number:'1.0-0' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  } @else {
+  <div class="text-center py-20 max-w-2xl mx-auto glass rounded-3xl p-10 border border-glass-border shadow-xl">
+    <div class="w-20 h-20 bg-emerald-500/15 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6">
+      <i class="fas fa-check text-3xl"></i>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-black text-main mb-3">Order Confirmed!</h1>
+    <p class="text-sm font-bold text-red-600 mb-3">Order #{{ placedOrderNumber }}</p>
+    <p class="text-muted text-sm mb-8 max-w-md mx-auto">
+      Your hardware order has been received and inventory has been reserved. Track your shipment anytime from your order history.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3">
+      @if (authService.isAuthenticated()) {
+      <a routerLink="/orders" class="px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm">
+        View My Orders
+      </a>
+      }
+      <a routerLink="/products" class="px-8 py-3.5 bg-bg-secondary border border-glass-border text-main rounded-xl font-bold text-sm">
+        Continue Shopping
+      </a>
+    </div>
+  </div>
+  }
+</div>

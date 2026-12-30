@@ -1,0 +1,85 @@
+<div
+  class="glass rounded-3xl p-4 sm:p-5 flex flex-col h-full card-hover border border-glass-border cursor-pointer group"
+  [routerLink]="['/products', product.id]">
+
+  <!-- Image Section -->
+  <div class="relative rounded-2xl bg-bg-secondary overflow-hidden mb-4 aspect-square flex items-center justify-center p-4 border border-glass-border">
+    <img [src]="product.imageUrl || product.images[0] || fallbackImage"
+      [alt]="product.name"
+      (error)="onImgError($event)"
+      loading="lazy"
+      class="w-full h-full object-cover rounded-xl transform group-hover:scale-105 transition-transform duration-500">
+
+    <!-- Category & Discount Badges -->
+    <div class="absolute top-3 left-3 flex flex-col gap-1.5">
+      <span class="bg-black/75 backdrop-blur-md text-[10px] font-bold px-2.5 py-1 rounded-lg text-white uppercase tracking-wider">
+        {{ product.category }}
+      </span>
+      @if (product.discount && product.discount > 0) {
+      <span class="bg-red-600 text-[10px] font-black px-2.5 py-1 rounded-lg text-white">
+        -{{ product.discount }}%
+      </span>
+      }
+    </div>
+
+    <!-- Wishlist Button -->
+    <button (click)="toggleWishlist($event)" aria-label="Toggle wishlist"
+      class="absolute top-3 right-3 w-9 h-9 rounded-xl backdrop-blur-md flex items-center justify-center border transition-all active:scale-90"
+      [ngClass]="wishlistService.isInWishlist(product.id)
+        ? 'bg-red-600 text-white border-red-500 shadow-lg'
+        : 'bg-white/85 dark:bg-black/60 text-slate-500 dark:text-white/70 border-black/5 dark:border-white/15 hover:text-red-500'">
+      <i class="text-sm" [ngClass]="wishlistService.isInWishlist(product.id) ? 'fas fa-heart' : 'far fa-heart'"></i>
+    </button>
+
+    <!-- Low Stock Indicator -->
+    @if (product.stock === 0) {
+    <div class="absolute inset-0 bg-black/55 flex items-center justify-center rounded-2xl">
+      <span class="bg-red-600 text-white text-xs font-black uppercase tracking-wider px-4 py-1.5 rounded-full">
+        Out of Stock
+      </span>
+    </div>
+    }
+  </div>
+
+  <!-- Info Section -->
+  <div class="flex-grow flex flex-col px-1">
+    <div class="flex items-center justify-between gap-2 mb-1.5">
+      <span class="text-[11px] font-bold text-red-600 uppercase tracking-wider truncate">
+        {{ product.brand || product.category }}
+      </span>
+      <div class="flex items-center gap-1 shrink-0">
+        <i class="fas fa-star text-amber-400 text-[11px]"></i>
+        <span class="text-xs font-bold text-main">{{ product.rating | number:'1.1-1' }}</span>
+      </div>
+    </div>
+
+    <h3 class="text-base sm:text-lg font-extrabold text-main group-hover:text-red-600 transition-colors leading-snug line-clamp-2 mb-1.5">
+      {{ product.name }}
+    </h3>
+
+    <p class="text-xs text-muted line-clamp-2 leading-relaxed mb-4">
+      {{ product.description }}
+    </p>
+  </div>
+
+  <!-- Price & CTA -->
+  <div class="pt-3 border-t border-glass-border flex items-center justify-between gap-2 mt-auto px-1">
+    <div class="min-w-0">
+      @if (product.originalPrice && product.originalPrice > product.price) {
+      <span class="block text-[11px] text-muted line-through font-medium">
+        ₹{{ product.originalPrice | number:'1.0-0' }}
+      </span>
+      }
+      <span class="text-xl font-black tracking-tight text-main">
+        ₹{{ product.price | number:'1.0-0' }}
+      </span>
+    </div>
+
+    <button (click)="addToCart($event)" [disabled]="product.stock === 0"
+      aria-label="Add to bag"
+      class="h-11 px-4 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all active:scale-95 shrink-0 shadow-md shadow-red-600/20">
+      <i class="fas fa-plus text-[10px]"></i>
+      <span class="hidden sm:inline">Add</span>
+    </button>
+  </div>
+</div>

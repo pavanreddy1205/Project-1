@@ -1,0 +1,127 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 min-h-screen">
+  <!-- Header -->
+  <div class="flex flex-col gap-6 mb-10 animate-reveal">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <span class="text-red-600 font-black text-xs uppercase tracking-[0.25em]">MobileGear Catalog</span>
+        <h1 class="text-4xl sm:text-5xl font-black text-main tracking-tight mt-1">
+          {{ headingLabel }}
+        </h1>
+      </div>
+      <p class="text-sm font-bold text-muted">
+        @if (!loading) {
+        Showing <span class="text-main">{{ products.length }}</span> products
+        } @else {
+        Loading catalog...
+        }
+      </p>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="flex flex-wrap gap-2">
+      @for (cat of categories; track cat.key) {
+      <button (click)="selectCategory(cat.key)"
+        class="px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider border transition-all active:scale-95"
+        [ngClass]="selectedCategory === cat.key
+          ? 'bg-red-600 text-white border-red-600 shadow-lg shadow-red-600/20'
+          : 'bg-bg-secondary text-main border-glass-border hover:border-red-500/40'">
+        {{ cat.label }}
+      </button>
+      }
+    </div>
+
+    <!-- Search & Filters Bar -->
+    <div class="glass rounded-2xl p-4 border border-glass-border grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+      <div class="md:col-span-5 relative">
+        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-muted text-sm"></i>
+        <input type="text"
+          [ngModel]="searchQuery"
+          (ngModelChange)="onSearchInput($event)"
+          placeholder="Search phones, brands, earbuds..."
+          class="w-full pl-11 pr-9 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500 transition-colors">
+        @if (searchQuery) {
+        <button (click)="onSearchInput('')" aria-label="Clear search"
+          class="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-red-500 text-xs p-1">
+          <i class="fas fa-times"></i>
+        </button>
+        }
+      </div>
+
+      <div class="md:col-span-2">
+        <select [(ngModel)]="selectedBrand" (ngModelChange)="onFilterChange()"
+          class="w-full px-3 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          <option value="all">All Brands</option>
+          @for (brand of brands; track brand) {
+          <option [value]="brand">{{ brand }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="md:col-span-2">
+        <select [(ngModel)]="maxPrice" (ngModelChange)="onFilterChange()"
+          class="w-full px-3 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          <option [ngValue]="null">Any Price</option>
+          <option [ngValue]="5000">Under ₹5,000</option>
+          <option [ngValue]="20000">Under ₹20,000</option>
+          <option [ngValue]="50000">Under ₹50,000</option>
+          <option [ngValue]="100000">Under ₹1,00,000</option>
+        </select>
+      </div>
+
+      <div class="md:col-span-2">
+        <select [(ngModel)]="selectedSort" (ngModelChange)="onFilterChange()"
+          class="w-full px-3 py-3 bg-main border border-glass-border rounded-xl text-sm font-semibold text-main outline-none focus:border-red-500">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="discount">Biggest Discount</option>
+          <option value="newest">Newest</option>
+        </select>
+      </div>
+
+      <div class="md:col-span-1 flex justify-end">
+        <button (click)="resetFilters()" title="Reset all filters"
+          class="w-full md:w-11 h-11 rounded-xl bg-main border border-glass-border text-muted hover:text-red-500 hover:border-red-500/40 transition-colors flex items-center justify-center gap-2 text-xs font-bold">
+          <i class="fas fa-rotate-left"></i>
+          <span class="md:hidden">Reset</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Grid -->
+  @if (loading) {
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    @for (i of [1,2,3,4,5,6,7,8]; track i) {
+    <div class="glass rounded-3xl p-5 border border-glass-border animate-pulse space-y-4">
+      <div class="aspect-square rounded-2xl bg-bg-secondary"></div>
+      <div class="h-4 bg-bg-secondary rounded w-1/3"></div>
+      <div class="h-5 bg-bg-secondary rounded w-4/5"></div>
+      <div class="h-4 bg-bg-secondary rounded w-full"></div>
+      <div class="h-10 bg-bg-secondary rounded-xl w-full mt-4"></div>
+    </div>
+    }
+  </div>
+  } @else if (products.length > 0) {
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    @for (product of products; track product.id) {
+    <app-product-card [product]="product" class="h-full"></app-product-card>
+    }
+  </div>
+  } @else {
+  <div class="text-center py-24 glass rounded-3xl border border-glass-border px-6">
+    <div class="w-20 h-20 rounded-3xl bg-bg-secondary flex items-center justify-center mx-auto mb-6 text-muted">
+      <i class="fas fa-search text-3xl"></i>
+    </div>
+    <h2 class="text-2xl font-black text-main mb-2">No products found</h2>
+    <p class="text-muted text-sm max-w-md mx-auto mb-8">
+      We couldn't find anything matching your current filters. Try clearing your search or choosing another category.
+    </p>
+    <button (click)="resetFilters()"
+      class="px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm transition-all active:scale-95">
+      Reset Filters
+    </button>
+  </div>
+  }
+</div>

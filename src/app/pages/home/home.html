@@ -1,0 +1,152 @@
+<main class="min-h-screen">
+  <!-- Hero Section -->
+  <section class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div class="space-y-6 order-2 lg:order-1 animate-reveal">
+        <span class="inline-flex items-center gap-2.5 bg-bg-secondary px-4 py-2 rounded-full border border-glass-border text-xs font-bold uppercase tracking-wider text-red-600">
+          <span class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
+          New 2026 Lineup Live
+        </span>
+
+        <h1 class="text-5xl sm:text-6xl lg:text-7xl font-black leading-[0.95] tracking-tight text-main">
+          MOBILE <br>
+          <span class="text-red-600">ULTRA GEAR.</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-muted max-w-xl leading-relaxed">
+          Flagship smartphones, studio-grade audio, wearables, tablets, and precision accessories — accessible seamlessly across all your devices.
+        </p>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a routerLink="/products"
+            class="px-8 py-4 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-red-600/25 flex items-center gap-3 transition-all active:scale-95">
+            <span>Shop Catalog</span>
+            <i class="fas fa-arrow-right"></i>
+          </a>
+          <a routerLink="/products" [queryParams]="{category: 'mobile'}"
+            class="px-8 py-4 glass rounded-2xl font-black text-xs uppercase tracking-[0.2em] text-main border border-glass-border hover:border-red-500/40 transition-all">
+            Smartphones
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-6 pt-8 border-t border-glass-border max-w-md">
+          <div>
+            <p class="text-3xl font-black text-main">110+</p>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-muted mt-1">Products</p>
+          </div>
+          <div>
+            <p class="text-3xl font-black text-main">24H</p>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-muted mt-1">Dispatch</p>
+          </div>
+          <div>
+            <p class="text-3xl font-black text-main">1 Yr</p>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-muted mt-1">Warranty</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative order-1 lg:order-2 animate-reveal-delay-1">
+        <div class="glass rounded-[2.5rem] p-3 sm:p-5 border border-glass-border shadow-2xl">
+          <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&q=80&w=1000"
+            alt="MobileGear Featured Audio"
+            class="w-full h-[320px] sm:h-[460px] object-cover rounded-[2rem] animate-float">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-bg-secondary border-y border-glass-border">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-red-600 font-black text-xs uppercase tracking-[0.25em]">Categories</span>
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-main mt-1">Shop by Device</h2>
+        </div>
+        <a routerLink="/products" class="text-xs font-black uppercase tracking-wider text-red-600 hover:underline">
+          View All <i class="fas fa-arrow-right ml-1"></i>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
+        <a [routerLink]="['/products']" [queryParams]="{category: 'mobile'}"
+          class="glass p-6 rounded-3xl border border-glass-border card-hover flex flex-col items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
+            <i class="fas fa-mobile-screen text-xl"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-main">Mobiles</h3>
+            <p class="text-xs font-semibold text-muted mt-0.5">5G Flagships</p>
+          </div>
+        </a>
+
+        <a [routerLink]="['/products']" [queryParams]="{category: 'audio'}"
+          class="glass p-6 rounded-3xl border border-glass-border card-hover flex flex-col items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
+            <i class="fas fa-headphones text-xl"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-main">Audio</h3>
+            <p class="text-xs font-semibold text-muted mt-0.5">ANC &amp; Studio</p>
+          </div>
+        </a>
+
+        <a [routerLink]="['/products']" [queryParams]="{category: 'wearable'}"
+          class="glass p-6 rounded-3xl border border-glass-border card-hover flex flex-col items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-red-500/10 text-red-600 flex items-center justify-center">
+            <i class="fas fa-stopwatch text-xl"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-main">Wearables</h3>
+            <p class="text-xs font-semibold text-muted mt-0.5">Watches &amp; Bands</p>
+          </div>
+        </a>
+
+        <a [routerLink]="['/products']" [queryParams]="{category: 'tablet'}"
+          class="glass p-6 rounded-3xl border border-glass-border card-hover flex flex-col items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+            <i class="fas fa-tablet-screen-button text-xl"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-main">Tablets</h3>
+            <p class="text-xs font-semibold text-muted mt-0.5">Pro Slates</p>
+          </div>
+        </a>
+
+        <a [routerLink]="['/products']" [queryParams]="{category: 'accessory'}"
+          class="glass p-6 rounded-3xl border border-glass-border card-hover flex flex-col items-start gap-4 col-span-2 lg:col-span-1">
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-500 flex items-center justify-center">
+            <i class="fas fa-bolt text-xl"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-main">Accessories</h3>
+            <p class="text-xs font-semibold text-muted mt-0.5">Chargers &amp; Cases</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Products -->
+  <section class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-red-600 font-black text-xs uppercase tracking-[0.25em]">Top Picks</span>
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-main mt-1">Featured Hardware</h2>
+        </div>
+        <a routerLink="/products" class="text-xs font-black uppercase tracking-wider text-red-600 hover:underline">
+          Browse Full Catalog <i class="fas fa-arrow-right ml-1"></i>
+        </a>
+      </div>
+
+      @if (featuredProducts$ | async; as featured) {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        @for (product of featured; track product.id) {
+        <app-product-card [product]="product" class="h-full"></app-product-card>
+        }
+      </div>
+      }
+    </div>
+  </section>
+</main>
